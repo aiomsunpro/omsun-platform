@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { dateIST } from "@/lib/format";
 import { todayIST } from "@/lib/dates";
+import { mapLink } from "@/lib/villages";
 import { ACTIVITY_LABEL, OUTCOME_LABEL, STAGE_LABEL, type Lead } from "@/lib/leads";
 import { ActionForm } from "@/components/action-form";
 import { StageBadge } from "@/components/leads-board";
@@ -46,6 +47,9 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
       : Promise.resolve({ data: null }),
   ]);
 
+  const photo = lead.photo_path
+    ? (await supabase.storage.from("lead-photos").createSignedUrl(lead.photo_path, 600)).data?.signedUrl
+    : null;
   const isEnquiry = lead.lead_type === "enquiry";
   const back = isEnquiry ? "/admin/enquiries" : "/admin/leads";
   const today = todayIST();
@@ -85,6 +89,7 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
           <Card title="Details">
             <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
               <Item label="Type">{isEnquiry ? "Customer enquiry" : "Retailer lead"}</Item>
+              {lead.shop_name && <Item label="Shop">{lead.shop_name}</Item>}
               <Item label="Stage">
                 <StageBadge stage={lead.stage} />
               </Item>
@@ -99,6 +104,28 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
               <Item label="Added">{dateIST(lead.created_at)}</Item>
             </dl>
             {lead.notes && <p className="mt-4 whitespace-pre-line rounded-md bg-slate-50 p-3 text-sm">{lead.notes}</p>}
+            {lead.duplicate_of && (
+              <p className="mt-4 rounded-md bg-orange-50 p-3 text-sm text-orange-800">
+                This mobile number was already added.{" "}
+                <Link href={`/admin/leads/${lead.duplicate_of}`} className="underline">Open the first lead</Link>
+              </p>
+            )}
+            {(photo || lead.lat != null) && (
+              <div className="mt-4 flex flex-wrap items-start gap-4 text-sm">
+                {photo && (
+                  <a href={photo} target="_blank" rel="noreferrer">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- short-lived signed link */}
+                    <img src={photo} alt="Shop photo" className="h-40 rounded-md object-cover ring-1 ring-slate-200" />
+                  </a>
+                )}
+                {lead.lat != null && lead.lng != null && (
+                  <a href={mapLink(lead.lat, lead.lng)} target="_blank" rel="noreferrer" className="text-blue-700 underline">
+                    Shop on the map
+                  </a>
+                )}
+                {lead.route_stop_id && <span className="text-slate-500">Added on a field route</span>}
+              </div>
+            )}
           </Card>
 
           <Card title="Activity">

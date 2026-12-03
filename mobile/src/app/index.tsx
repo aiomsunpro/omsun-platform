@@ -2,9 +2,10 @@ import { Redirect } from "expo-router";
 import { Text, View } from "react-native";
 import { Button, Loading, styles } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
+import { FIELD_ROLES } from "@/lib/field";
 import { useI18n } from "@/lib/i18n";
 
-/** Sends each login to the right place: log in, register the shop, wait for approval, or the app. */
+/** Sends each login to the right place: log in, register the shop, wait for approval, field work, or the app. */
 export default function Gate() {
   const { ready, session, profile, retailer, loadError, refresh } = useAuth();
   const { t } = useI18n();
@@ -19,6 +20,8 @@ export default function Gate() {
       </View>
     );
   }
+  // The sales team uses the app for field work (routes and shop leads).
+  if (profile?.is_active && FIELD_ROLES.includes(profile.role)) return <Redirect href="/field" />;
   if (!profile || profile.role !== "retailer" || !profile.is_active || !retailer) {
     if (profile?.role === "retailer" && profile.is_active && !retailer) return <Redirect href="/register-shop" />;
     return <Redirect href="/pending" />;

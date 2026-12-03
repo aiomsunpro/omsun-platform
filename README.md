@@ -8,6 +8,8 @@ Stage 1 (business workflow, roles and database) is done. Stage 2, the admin web 
 
 **Yojana eligibility** (Oct 2026): retailers (OMSUN Mitra → योजना तपासणी) and office staff (`/admin/yojana`) screen a whole family once and see every scheme it qualifies for: Eligible, Check one more thing, or Not eligible, with the next questions to ask. Apply turns a scheme into a normal service request at the head-office price. Managers edit schemes and profile questions in `/admin/schemes` and `/admin/profile-questions`; only the owner approves a scheme change, and every version is kept. The rules engine is the database function `screen_family` (`supabase/migrations/2026102113*_yojana_engine.sql`). The seeded Maharashtra schemes are drafts until checked against their GR and approved.
 
+**Field routes and shop leads** (Dec 2026, Phase 1): the office uploads village lists (`/admin/villages`), splits them into daily routes and gives each route to a field member (`/admin/routes/plan`). Sales executives log in to OMSUN Mitra and land in Field mode: today's villages in order, Navigate (opens Google Maps), arrive / done / partly done / skip, and a quick shop form (shop, owner, mobile, type, interest, photo, GPS) with a warning when the mobile number or spot is already known. Shops are saved on the phone when there is no network and sent later. They appear in Lead Management like any retailer lead. Rules: `supabase/migrations/20261203120000_field_routes.sql`.
+
 ## Layout
 
 | Path | What |

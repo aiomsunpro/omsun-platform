@@ -41,6 +41,12 @@
           "cameraPermission": "OMSUN Mitra uses the camera to photograph customer documents.",
           "photosPermission": "OMSUN Mitra lets you attach customer documents from your photos."
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "OMSUN Mitra uses your location to record where each shop is and which villages you have visited."
+        }
       ]
     ],
     "extra": {

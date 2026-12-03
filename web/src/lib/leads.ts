@@ -70,4 +70,11 @@ export type Lead = {
   next_follow_up_on: string | null;
   notes: string | null;
   created_at: string;
+  // from a field visit (OMSUN Mitra)
+  shop_name: string | null;
+  route_stop_id: string | null;
+  lat: number | null;
+  lng: number | null;
+  photo_path: string | null;
+  duplicate_of: string | null;
 };
