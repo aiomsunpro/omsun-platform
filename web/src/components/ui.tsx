@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import type { RequestStatus } from "@/lib/types";
 import { STATUS_COLOR, STATUS_LABEL } from "@/lib/format";
 
@@ -67,4 +68,17 @@ export function Table({ head, children }: { head: string[]; children: React.Reac
 
 export function Empty({ children }: { children: React.ReactNode }) {
   return <p className="rounded-lg border border-dashed border-gray-300 p-6 text-center text-sm text-gray-500">{children}</p>;
+}
+
+/** Saves a request document to the user's device. */
+export function DownloadButton({ docId, label = "Download" }: { docId: string; label?: string }) {
+  return (
+    <a
+      href={`/admin/documents/${docId}/download`}
+      className="inline-flex items-center gap-1 rounded-md bg-yellow-400 px-2.5 py-1 text-xs font-semibold text-blue-950 hover:bg-yellow-300"
+    >
+      <Download className="h-3.5 w-3.5" aria-hidden />
+      {label}
+    </a>
+  );
 }

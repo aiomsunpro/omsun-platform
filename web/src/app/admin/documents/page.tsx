@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
 import { dateIST } from "@/lib/format";
-import { Empty, PageTitle, Table } from "@/components/ui";
+import { DownloadButton, Empty, PageTitle, Table } from "@/components/ui";
 
 type Row = {
   id: string;
@@ -69,7 +69,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
       {data && data.length === 0 ? (
         <Empty>No documents here.</Empty>
       ) : (
-        <Table head={["Document", "Customer", "Service", "Request", "Check", "Checked by", "Uploaded"]}>
+        <Table head={["Document", "Customer", "Service", "Request", "Check", "Checked by", "Uploaded", ""]}>
           {data?.map((d) => (
             <tr key={d.id}>
               <td className="px-4 py-3 font-medium">
@@ -102,6 +102,9 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
               </td>
               <td className="px-4 py-3">{d.verifier?.full_name || d.verifier?.email || "—"}</td>
               <td className="px-4 py-3 text-slate-600">{dateIST(d.created_at)}</td>
+              <td className="px-4 py-3 text-right">
+                <DownloadButton docId={d.id} />
+              </td>
             </tr>
           ))}
         </Table>

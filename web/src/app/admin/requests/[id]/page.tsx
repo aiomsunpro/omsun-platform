@@ -3,7 +3,7 @@ import { can, requireStaff } from "@/lib/auth";
 import { dateIST, NEXT_STATUSES, rupees, STATUS_LABEL } from "@/lib/format";
 import type { Payment, RequestDocument, RequestStatus, ServiceRequest } from "@/lib/types";
 import { ActionForm } from "@/components/action-form";
-import { Card, Field, inputClass, PageTitle, StatusBadge } from "@/components/ui";
+import { Card, DownloadButton, Field, inputClass, PageTitle, StatusBadge } from "@/components/ui";
 import { assignRequest, changeStatus, recordPayment, saveAnswers, uploadDocument, verifyDocument } from "../actions";
 
 type Detail = ServiceRequest & {
@@ -154,8 +154,10 @@ export default async function RequestDetail({ params }: { params: Promise<{ id: 
                     )}
                     <span className="ml-2 text-xs text-gray-500">{d.verification}</span>
                   </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <DownloadButton docId={d.id} />
                   {isWorker && d.kind === "input" && d.verification === "pending" && (
-                    <div className="flex gap-2">
+                    <>
                       <ActionForm action={verifyDocument} submitLabel="Verified" variant="secondary" className="">
                         <input type="hidden" name="id" value={r.id} />
                         <input type="hidden" name="doc_id" value={d.id} />
@@ -166,8 +168,9 @@ export default async function RequestDetail({ params }: { params: Promise<{ id: 
                         <input type="hidden" name="doc_id" value={d.id} />
                         <input type="hidden" name="verification" value="rejected" />
                       </ActionForm>
-                    </div>
+                    </>
                   )}
+                  </div>
                 </li>
               ))}
               {(!docs || docs.length === 0) && <li className="py-2 text-gray-500">No documents yet.</li>}
