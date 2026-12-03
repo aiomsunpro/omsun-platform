@@ -7,6 +7,20 @@ import { Card, Empty, Field, inputBase, inputClass, PageTitle, Table } from "@/c
 import { importVillages, setVillageActive, setVillageLocation } from "./actions";
 import { FindLocations } from "./find-locations";
 
+type Supabase = Awaited<ReturnType<typeof requireStaff>>["supabase"];
+type Place = { district: string | null; taluka: string | null; lat: number | null };
+
+/** Every active village's district and taluka. The database sends at most 1,000 rows at a time, so read in pages. */
+async function allPlaces(supabase: Supabase) {
+  const out: Place[] = [];
+  for (let from = 0; from < 50_000; from += 1000) {
+    const { data } = await supabase.from("villages").select("district, taluka, lat").eq("is_active", true).order("id").range(from, from + 999);
+    out.push(...((data ?? []) as Place[]));
+    if (!data || data.length < 1000) break;
+  }
+  return out;
+}
+
 type Village = {
   id: string;
   name: string;
@@ -42,9 +56,9 @@ export default async function Villages({
   if (sp.taluka) query = query.eq("taluka", sp.taluka);
   if (term) query = query.ilike("name", `%${term}%`);
   if (sp.missing) query = query.is("lat", null);
-  const [{ data, error }, { data: places }, { count: total }, { count: missing }] = await Promise.all([
+  const [{ data, error }, places, { count: total }, { count: missing }] = await Promise.all([
     query.returns<Village[]>(),
-    supabase.from("villages").select("district, taluka").eq("is_active", true).limit(10000),
+    allPlaces(supabase),
     supabase.from("villages").select("id", { count: "exact", head: true }).eq("is_active", true),
     supabase.from("villages").select("id", { count: "exact", head: true }).eq("is_active", true).is("lat", null),
   ]);
@@ -55,10 +69,21 @@ export default async function Villages({
   if (sp.taluka) missingQuery = missingQuery.eq("taluka", sp.taluka);
   if (term) missingQuery = missingQuery.ilike("name", `%${term}%`);
   const { data: missingRows } = office ? await missingQuery : { data: [] };
-  const districts = [...new Set((places ?? []).map((p) => p.district).filter(Boolean))].sort() as string[];
+  const districts = [...new Set(places.map((p) => p.district).filter(Boolean))].sort() as string[];
   const talukas = [
-    ...new Set((places ?? []).filter((p) => !sp.district || p.district === sp.district).map((p) => p.taluka).filter(Boolean)),
+    ...new Set(places.filter((p) => !sp.district || p.district === sp.district).map((p) => p.taluka).filter(Boolean)),
   ].sort() as string[];
+
+  const filtered = !!(sp.district || sp.taluka || term || sp.missing);
+  const summary = new Map<string, { district: string; taluka: string; count: number; located: number }>();
+  for (const p of places) {
+    const key = `${p.district ?? ""}|${p.taluka ?? ""}`;
+    const row = summary.get(key) ?? { district: p.district ?? "", taluka: p.taluka ?? "", count: 0, located: 0 };
+    row.count++;
+    if (p.lat != null) row.located++;
+    summary.set(key, row);
+  }
+  const talukaRows = [...summary.values()].sort((a, b) => a.district.localeCompare(b.district) || a.taluka.localeCompare(b.taluka));
 
   return (
     <>
@@ -106,7 +131,25 @@ export default async function Villages({
           </form>
           {error && <p className="text-sm text-red-700">{error.message}</p>}
           {office && <FindLocations key={`${sp.district}-${sp.taluka}-${term}`} missing={missingRows ?? []} />}
-          {villages.length === 0 ? (
+          {!filtered && talukaRows.length > 0 ? (
+            <Table head={["District", "Taluka", "Villages", "With Map Location"]}>
+              {talukaRows.map((t) => (
+                <tr key={`${t.district}|${t.taluka}`}>
+                  <td className="px-4 py-3">{t.district || "—"}</td>
+                  <td className="px-4 py-3">
+                    <Link
+                      href={`/admin/villages?${new URLSearchParams({ district: t.district, taluka: t.taluka })}`}
+                      className="font-medium text-blue-700 underline"
+                    >
+                      {t.taluka || "No taluka"}
+                    </Link>
+                  </td>
+                  <td className="px-4 py-3">{t.count}</td>
+                  <td className={`px-4 py-3 ${t.located < t.count ? "text-orange-700" : "text-green-700"}`}>{t.located}</td>
+                </tr>
+              ))}
+            </Table>
+          ) : villages.length === 0 ? (
             <Empty>No villages here yet. Upload your village list on the right.</Empty>
           ) : (
             <Table head={["Village", "Taluka / District", "Map Location", ""]}>
@@ -156,7 +199,7 @@ export default async function Villages({
               ))}
             </Table>
           )}
-          {villages.length === 500 && <p className="text-sm text-slate-500">Showing the first 500. Pick a taluka to see the rest.</p>}
+          {filtered && villages.length === 500 && <p className="text-sm text-slate-500">Showing the first 500. Pick a taluka to see the rest.</p>}
         </div>
 
         {office && (
