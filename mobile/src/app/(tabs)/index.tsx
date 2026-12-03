@@ -32,11 +32,10 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [slide, setSlide] = useState(0);
-  const [card, setCard] = useState(0);
 
   const { data, error, refreshing, refresh, reload } = useLoad(async () => {
     const monthStart = monthStartIST();
-    const [requests, recent, earned, dues, announcements, unread] = await Promise.all([
+    const [requests, recent, earned, announcements, unread] = await Promise.all([
       supabase.from("service_requests").select("status, submitted_at").order("submitted_at", { ascending: false }).limit(1000),
       supabase
         .from("service_requests")
@@ -44,7 +43,6 @@ export default function Home() {
         .order("updated_at", { ascending: false })
         .limit(4),
       supabase.from("commissions").select("amount").in("status", ["earned", "settled"]).gte("earned_at", monthStart),
-      supabase.from("service_requests").select("amount_due, amount_paid").eq("status", "completed").neq("payment_status", "paid"),
       supabase.from("announcements").select("id, title_en, title_mr, body_en, body_mr, created_at").order("created_at", { ascending: false }).limit(3),
       supabase.from("notifications").select("id", { count: "exact", head: true }).eq("is_read", false),
     ]);
@@ -55,10 +53,6 @@ export default function Home() {
       actionCount: rows.filter((r) => r.status === "documents_required").length,
       recent: must(recent) as unknown as ServiceRequest[],
       earnedThisMonth: (must(earned) as { amount: number }[]).reduce((s, c) => s + Number(c.amount), 0),
-      due: ((dues.data ?? []) as { amount_due: number; amount_paid: number }[]).reduce(
-        (a, r) => a + Math.max(0, Number(r.amount_due) - Number(r.amount_paid)),
-        0,
-      ),
       announcements: (announcements.data ?? []) as Announcement[],
       unread: unread.count ?? 0,
     };
@@ -80,7 +74,6 @@ export default function Home() {
     { title: t("heroTitle"), body: t("heroSubtitle") },
     ...(data?.announcements ?? []).map((a) => ({ title: pick(a.title_mr, a.title_en), body: pick(a.body_mr, a.body_en) })),
   ];
-  const cardWidth = width - 56;
   const onPage = (setter: (n: number) => void, size: number) => (e: NativeSyntheticEvent<NativeScrollEvent>) =>
     setter(Math.round(e.nativeEvent.contentOffset.x / size));
 
@@ -137,18 +130,10 @@ export default function Home() {
         <Dots count={slides.length} active={slide} light />
       </View>
 
-      {/* Money cards, overlapping the hero like a bank card */}
-      <ScrollView
-        horizontal
-        snapToInterval={cardWidth + 12}
-        decelerationRate="fast"
-        showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={onPage(setCard, cardWidth + 12)}
-        style={{ marginTop: -56 }}
-        contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}
-      >
+      {/* Earnings card, overlapping the hero like a bank card */}
+      <View style={{ marginTop: -56, paddingHorizontal: 16 }}>
         <MoneyCard
-          width={cardWidth}
+          width={width - 32}
           label={t("earnedThisMonth")}
           amount={data?.earnedThisMonth}
           sub={`${t("mitraId")} · ${retailer?.mobile ?? ""}`}
@@ -156,18 +141,7 @@ export default function Home() {
           footer={t("earningsHistory")}
           onPress={() => router.push("/earnings")}
         />
-        <MoneyCard
-          width={cardWidth}
-          label={t("dueToOmsun")}
-          amount={data?.due}
-          sub={t("dueToOmsunHint")}
-          badge={t("balance")}
-          footer={t("monthlySettlements")}
-          onPress={() => router.push("/earnings")}
-          dark
-        />
-      </ScrollView>
-      <Dots count={2} active={card} />
+      </View>
 
       <ErrorText>{error}</ErrorText>
 
