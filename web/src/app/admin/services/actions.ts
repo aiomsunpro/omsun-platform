@@ -20,6 +20,8 @@ export async function addCategory(_: ActionState, f: FormData): Promise<ActionSt
   return { ok: "Category added." };
 }
 
+// Govt fee and the government price cap are no longer edited here: saving a
+// service leaves them as they are in the database (0 / empty for new services).
 function serviceFields(f: FormData) {
   return {
     category_id: s(f, "category_id"),
@@ -30,12 +32,9 @@ function serviceFields(f: FormData) {
     description_mr: s(f, "description_mr") || null,
     instructions_en: s(f, "instructions_en") || null,
     instructions_mr: s(f, "instructions_mr") || null,
-    govt_fee: n(f, "govt_fee"),
     service_charge: n(f, "service_charge"),
     retailer_commission: n(f, "retailer_commission"),
     processing_days: s(f, "processing_days") ? n(f, "processing_days") : null,
-    price_cap: s(f, "price_cap") ? n(f, "price_cap") : null,
-    price_cap_note: s(f, "price_cap_note") || null,
     available_to_retailers: f.get("available_to_retailers") === "on",
     is_active: f.get("is_active") === "on",
   };
@@ -108,8 +107,8 @@ export async function removeQuestion(_: ActionState, f: FormData): Promise<Actio
 }
 
 // Paste many services at once, one per line, comma or tab separated (a copy
-// from Excel works): Category, Name (English), Name (Marathi), Govt fee,
-// Service charge, Commission, Days. New categories are created on the way.
+// from Excel works): Category, Name (English), Name (Marathi), Service charge,
+// Commission, Days. New categories are created on the way.
 export async function addServicesBulk(_: ActionState, f: FormData): Promise<ActionState> {
   const { supabase } = await requireStaff(["owner"]);
   const lines = s(f, "list").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
@@ -125,7 +124,7 @@ export async function addServicesBulk(_: ActionState, f: FormData): Promise<Acti
   const codes = new Set((existing ?? []).map((x) => x.code as string));
   const names = new Set((existing ?? []).map((x) => (x.name_en as string).toLowerCase()));
 
-  const rows: { category: string; name_en: string; name_mr: string; govt_fee: number; service_charge: number; retailer_commission: number; processing_days: number | null }[] = [];
+  const rows: { category: string; name_en: string; name_mr: string; service_charge: number; retailer_commission: number; processing_days: number | null }[] = [];
   const problems: string[] = [];
   const money = (v: string | undefined) => Number((v ?? "").replace(/[₹,\s]/g, "") || 0);
   lines.forEach((line, i) => {
@@ -135,15 +134,14 @@ export async function addServicesBulk(_: ActionState, f: FormData): Promise<Acti
       category,
       name_en,
       name_mr: name_mr || name_en,
-      govt_fee: money(c[3]),
-      service_charge: money(c[4]),
-      retailer_commission: money(c[5]),
-      processing_days: c[6] ? Number(c[6]) : null,
+      service_charge: money(c[3]),
+      retailer_commission: money(c[4]),
+      processing_days: c[5] ? Number(c[5]) : null,
     };
     const n = `Line ${i + 1}`;
     if (/^category$/i.test(category)) return; // header row
     if (!category || !name_en) problems.push(`${n}: needs a category and an English name.`);
-    else if ([row.govt_fee, row.service_charge, row.retailer_commission].some((v) => !Number.isFinite(v) || v < 0))
+    else if ([row.service_charge, row.retailer_commission].some((v) => !Number.isFinite(v) || v < 0))
       problems.push(`${n}: fees must be numbers.`);
     else if (row.retailer_commission > row.service_charge) problems.push(`${n}: commission is more than the service charge.`);
     else if (row.processing_days !== null && !Number.isInteger(row.processing_days)) problems.push(`${n}: days must be a whole number.`);
