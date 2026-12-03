@@ -30,6 +30,10 @@ function RootStack() {
       <Stack.Screen name="yojana/index" options={{ title: t("yojanaCheck") }} />
       <Stack.Screen name="yojana/answers" options={{ title: t("answerQuestions") }} />
       <Stack.Screen name="yojana/[id]" options={{ title: t("yojanaCheck") }} />
+      <Stack.Screen name="field/index" options={{ headerShown: false }} />
+      <Stack.Screen name="field/stop/[id]" options={{ title: t("todayRoute") }} />
+      <Stack.Screen name="field/lead" options={{ title: t("addShop") }} />
+      <Stack.Screen name="field/shops" options={{ title: t("myShops") }} />
     </Stack>
   );
 }

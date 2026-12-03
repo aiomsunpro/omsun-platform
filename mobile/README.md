@@ -11,6 +11,17 @@ The retailer app for OMSUN E-Seva Kendra partners, in Marathi and English. Built
 - See earnings: commission on hold, earned and settled, the amount due to OMSUN, and monthly settlements.
 - Read notifications and switch between मराठी and English (saved on their profile).
 
+## Field mode (sales team)
+
+A login with the Sales Executive role (or manager/owner) opens Field mode instead of the retailer screens:
+
+- Today's route: the villages in order, progress, and Navigate To Next Villages (opens Google Maps with the next stops).
+- Each village: Navigate, I Have Arrived (saves the GPS spot; a village with no map location gets it from this first visit), Add Shop, and Done / Partly Done / Skip with a reason.
+- Add Shop: shop name, owner, mobile, shop type, interest (Interested / Call Again / Not Interested), photo and GPS. It warns when the same mobile or a shop within 40 m is already known.
+- No network: the shop is saved on the phone (with its photo) and sent automatically later; My Shops lists what is still waiting.
+
+Location needs `expo-location`, which is a native module: install a new build (`eas build`), an over-the-air update is not enough for the first release with Field mode.
+
 The database enforces every rule (see `docs/stage1-spec.md`); the app only uses the publishable key.
 
 ## Run it
