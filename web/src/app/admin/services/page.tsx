@@ -25,7 +25,7 @@ export default async function ServicesPage() {
       {services && services.length === 0 ? (
         <Empty>No services yet.{profile.role === "owner" ? " Add the first one below." : ""}</Empty>
       ) : (
-        <Table head={["Service", "Category", "Customer price", "Govt fee", "Commission", "Days", "Status"]}>
+        <Table head={["Service", "Category", "Customer Price", "Service Charge", "Retailer Commission", "Days", "Status"]}>
           {services?.map((s) => (
             <tr key={s.id} className="hover:bg-blue-50/50">
               <td className="px-4 py-3">
@@ -38,7 +38,7 @@ export default async function ServicesPage() {
               </td>
               <td className="px-4 py-3">{catName.get(s.category_id)}</td>
               <td className="px-4 py-3 font-medium">{rupees(s.customer_price)}</td>
-              <td className="px-4 py-3">{rupees(s.govt_fee)}</td>
+              <td className="px-4 py-3">{rupees(s.service_charge)}</td>
               <td className="px-4 py-3">{rupees(s.retailer_commission)}</td>
               <td className="px-4 py-3">{s.processing_days ?? "—"}</td>
               <td className="px-4 py-3">
@@ -71,7 +71,7 @@ export default async function ServicesPage() {
                 <ActionForm action={addServicesBulk} submitLabel="Add these services">
                   <p className="text-sm text-gray-600">
                     Paste one service per line, or copy the rows straight from Excel. Columns in this order: Category, Name
-                    (English), Name (Marathi), Govt fee, Service charge, Commission, Days. New categories are created for you,
+                    (English), Name (Marathi), Service Charge, Retailer Commission, Days. New categories are created for you,
                     and if any line has a problem nothing is added.
                   </p>
                   <textarea
@@ -79,7 +79,7 @@ export default async function ServicesPage() {
                     rows={6}
                     required
                     className={`${inputClass} font-mono`}
-                    placeholder={"Identity documents, New PAN card, नवीन पॅन कार्ड, 107, 93, 40, 7\nCertificates, Income certificate, उत्पन्न दाखला, 34, 66, 25, 15"}
+                    placeholder={"Identity documents, New PAN card, नवीन पॅन कार्ड, 200, 40, 7\nCertificates, Income certificate, उत्पन्न दाखला, 100, 25, 15"}
                   />
                 </ActionForm>
               </Card>
