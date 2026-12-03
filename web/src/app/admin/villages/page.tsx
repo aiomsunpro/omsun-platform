@@ -5,6 +5,7 @@ import { mapLink } from "@/lib/villages";
 import { ActionForm } from "@/components/action-form";
 import { Card, Empty, Field, inputBase, inputClass, PageTitle, Table } from "@/components/ui";
 import { importVillages, setVillageActive, setVillageLocation } from "./actions";
+import { FindLocations } from "./find-locations";
 
 type Village = {
   id: string;
@@ -48,6 +49,12 @@ export default async function Villages({
     supabase.from("villages").select("id", { count: "exact", head: true }).eq("is_active", true).is("lat", null),
   ]);
   const villages = data ?? [];
+  // Villages in the current filter that still have no location (for the lookup button).
+  let missingQuery = supabase.from("villages").select("id, name, taluka, district").eq("is_active", true).is("lat", null).order("taluka").order("name").limit(2000);
+  if (sp.district) missingQuery = missingQuery.eq("district", sp.district);
+  if (sp.taluka) missingQuery = missingQuery.eq("taluka", sp.taluka);
+  if (term) missingQuery = missingQuery.ilike("name", `%${term}%`);
+  const { data: missingRows } = office ? await missingQuery : { data: [] };
   const districts = [...new Set((places ?? []).map((p) => p.district).filter(Boolean))].sort() as string[];
   const talukas = [
     ...new Set((places ?? []).filter((p) => !sp.district || p.district === sp.district).map((p) => p.taluka).filter(Boolean)),
@@ -98,6 +105,7 @@ export default async function Villages({
             </button>
           </form>
           {error && <p className="text-sm text-red-700">{error.message}</p>}
+          {office && <FindLocations key={`${sp.district}-${sp.taluka}-${term}`} missing={missingRows ?? []} />}
           {villages.length === 0 ? (
             <Empty>No villages here yet. Upload your village list on the right.</Empty>
           ) : (
