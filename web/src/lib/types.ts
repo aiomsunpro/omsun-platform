@@ -47,13 +47,10 @@ export type Service = {
   description_mr: string | null;
   instructions_en: string | null;
   instructions_mr: string | null;
-  govt_fee: number;
   service_charge: number;
   customer_price: number;
   retailer_commission: number;
   processing_days: number | null;
-  price_cap: number | null;
-  price_cap_note: string | null;
   available_to_retailers: boolean;
   is_active: boolean;
 };
@@ -97,7 +94,6 @@ export type ServiceRequest = {
   status: RequestStatus;
   last_status_note: string | null;
   priority: "normal" | "urgent";
-  govt_fee: number;
   service_charge: number;
   customer_price: number;
   retailer_commission: number;

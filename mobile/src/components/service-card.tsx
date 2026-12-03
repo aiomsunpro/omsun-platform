@@ -38,7 +38,6 @@ export function ServiceCard({
         {expanded ? (
           <View style={{ marginTop: 10, borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8 }}>
             {description ? <Text style={{ marginBottom: 8 }}>{description}</Text> : null}
-            <Row label={t("govtFee")} value={rupees(service.govt_fee)} />
             <Row label={t("serviceCharge")} value={rupees(service.service_charge)} />
             <Row label={t("yourCommission")} value={rupees(service.retailer_commission)} />
             <Row label={t("payToOmsun")} value={rupees(service.customer_price - service.retailer_commission)} strong />

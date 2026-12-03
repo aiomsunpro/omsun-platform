@@ -21,8 +21,8 @@ update profiles set role='accountant' where mobile='9800000003';
 update profiles set role='service_executive' where mobile='9800000004';
 -- 5 stays retailer
 insert into service_categories(id,name_en,name_mr) values ('10000000-0000-0000-0000-000000000001','Identity','ओळखपत्र');
-insert into services(id,category_id,code,name_en,name_mr,govt_fee,service_charge,retailer_commission)
- values ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','PAN-NEW','New PAN','नवीन पॅन',107,93,40);
+insert into services(id,category_id,code,name_en,name_mr,service_charge,retailer_commission)
+ values ('20000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001','PAN-NEW','New PAN','नवीन पॅन',200,40);
 
 set role authenticated;
 -- retailer signs up and registers shop: stays pending, cannot approve self

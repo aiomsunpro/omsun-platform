@@ -58,7 +58,6 @@ export type Service = {
   description_mr: string | null;
   instructions_en: string | null;
   instructions_mr: string | null;
-  govt_fee: number;
   service_charge: number;
   customer_price: number;
   retailer_commission: number;
