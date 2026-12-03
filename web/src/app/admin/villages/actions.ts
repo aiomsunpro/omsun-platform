@@ -40,6 +40,21 @@ export async function setVillageLocation(_: ActionState, f: FormData): Promise<A
   return { ok: "Saved." };
 }
 
+/** Saves locations found by the OpenStreetMap lookup; never overwrites a location already set. */
+export async function saveLookedUpLocations(rows: { id: string; lat: number; lng: number }[]): Promise<ActionState> {
+  const { supabase } = await requireStaff(["owner", "manager"]);
+  for (const r of rows.slice(0, 50)) {
+    if (!Number.isFinite(r.lat) || !Number.isFinite(r.lng) || Math.abs(r.lat) > 90 || Math.abs(r.lng) > 180) continue;
+    const { error } = await supabase
+      .from("villages")
+      .update({ lat: r.lat, lng: r.lng, location_source: "lookup" })
+      .eq("id", r.id)
+      .is("lat", null);
+    if (error) return { error: error.message };
+  }
+  return { ok: "Saved." };
+}
+
 export async function setVillageActive(_: ActionState, f: FormData): Promise<ActionState> {
   const { supabase } = await requireStaff(["owner", "manager"]);
   const { error } = await supabase.from("villages").update({ is_active: field(f, "active") === "yes" }).eq("id", field(f, "id"));
