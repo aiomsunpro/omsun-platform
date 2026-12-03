@@ -393,9 +393,6 @@ function SchemeCard({
               <View>
                 <Text style={{ fontSize: 18, fontWeight: "800", color: colors.text }}>{rupees(service.customer_price)}</Text>
                 <Muted>
-                  {t("govtFee")} {rupees(service.govt_fee)} + {t("serviceCharge")} {rupees(service.service_charge)}
-                </Muted>
-                <Muted>
                   {t("yourCommission")} {rupees(service.retailer_commission)}
                 </Muted>
               </View>

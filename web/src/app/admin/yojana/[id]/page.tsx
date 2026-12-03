@@ -44,7 +44,7 @@ type ResultRow = {
     benefit_yearly: number | null;
     apply_url: string | null;
     scheme_documents: { name_en: string; name_mr: string; is_mandatory: boolean; sort_order: number }[];
-    scheme_services: { services: { id: string; name_en: string; customer_price: number; govt_fee: number; service_charge: number; is_active: boolean } | null }[];
+    scheme_services: { services: { id: string; name_en: string; customer_price: number; service_charge: number; is_active: boolean } | null }[];
   } | null;
 };
 
@@ -70,7 +70,7 @@ export default async function FamilyPage({ params }: { params: Promise<{ id: str
         supabase
           .from("screening_results")
           .select(
-            "id, member_id, result, passed_fields, failed_fields, missing_fields, manual_notes, schemes(id, code, name_en, name_mr, benefit_en, benefit_yearly, apply_url, scheme_documents(name_en, name_mr, is_mandatory, sort_order), scheme_services(services(id, name_en, customer_price, govt_fee, service_charge, is_active)))",
+            "id, member_id, result, passed_fields, failed_fields, missing_fields, manual_notes, schemes(id, code, name_en, name_mr, benefit_en, benefit_yearly, apply_url, scheme_documents(name_en, name_mr, is_mandatory, sort_order), scheme_services(services(id, name_en, customer_price, service_charge, is_active)))",
           )
           .eq("screening_id", screening.id)
           .returns<ResultRow[]>(),
@@ -260,9 +260,6 @@ function ResultList({
                 {service ? (
                   <span className="text-sm">
                     <span className="font-semibold">{rupees(service.customer_price)}</span>
-                    <span className="text-xs text-gray-500">
-                      {" "}(govt fee {rupees(service.govt_fee)} + service charge {rupees(service.service_charge)})
-                    </span>
                   </span>
                 ) : (
                   <span className="text-xs text-gray-500">No paid service linked yet</span>

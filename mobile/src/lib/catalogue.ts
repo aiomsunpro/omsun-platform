@@ -16,7 +16,7 @@ export async function loadCatalogue(): Promise<Catalogue> {
     supabase
       .from("services")
       .select(
-        "id, category_id, code, name_en, name_mr, description_en, description_mr, instructions_en, instructions_mr, govt_fee, service_charge, customer_price, retailer_commission, processing_days",
+        "id, category_id, code, name_en, name_mr, description_en, description_mr, instructions_en, instructions_mr, service_charge, customer_price, retailer_commission, processing_days",
       )
       .eq("is_active", true)
       .eq("available_to_retailers", true)

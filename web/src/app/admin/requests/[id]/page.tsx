@@ -249,7 +249,6 @@ export default async function RequestDetail({ params }: { params: Promise<{ id: 
 
           <Card title="Money">
             <dl className="space-y-1 text-sm">
-              <Money label="Govt fee" value={r.govt_fee} />
               <Money label="Service charge" value={r.service_charge} />
               <Money label="Customer price" value={r.customer_price} strong />
               {r.retailer_id && <Money label="Retailer commission" value={r.retailer_commission} />}

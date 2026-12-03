@@ -41,7 +41,6 @@ export type SchemeService = {
   name_en: string;
   name_mr: string;
   customer_price: number;
-  govt_fee: number;
   service_charge: number;
   retailer_commission: number;
   is_active: boolean;
@@ -94,7 +93,7 @@ export async function loadFamily(id: string) {
       supabase
         .from("screening_results")
         .select(
-          "id, member_id, result, passed_fields, failed_fields, missing_fields, manual_notes, schemes(id, code, name_en, name_mr, benefit_en, benefit_mr, benefit_yearly, apply_url, scheme_documents(name_en, name_mr, is_mandatory, sort_order), scheme_services(services(id, name_en, name_mr, customer_price, govt_fee, service_charge, retailer_commission, is_active, available_to_retailers)))",
+          "id, member_id, result, passed_fields, failed_fields, missing_fields, manual_notes, schemes(id, code, name_en, name_mr, benefit_en, benefit_mr, benefit_yearly, apply_url, scheme_documents(name_en, name_mr, is_mandatory, sort_order), scheme_services(services(id, name_en, name_mr, customer_price, service_charge, retailer_commission, is_active, available_to_retailers)))",
         )
         .eq("screening_id", last.id),
       supabase.rpc("screening_followups", { p_screening: last.id }),

@@ -11,8 +11,8 @@ insert into auth.users(id, email, raw_user_meta_data) values
  ('00000000-0000-0000-0000-0000000000a9', 'boss@example.com', '{}');
 update profiles set role = 'manager' where email = 'boss@example.com';
 insert into service_categories(id, name_en, name_mr) values ('10000000-0000-0000-0000-0000000000a1', 'Certificates', 'प्रमाणपत्रे');
-insert into services(id, category_id, code, name_en, name_mr, govt_fee, service_charge, retailer_commission)
- values ('20000000-0000-0000-0000-0000000000a1', '10000000-0000-0000-0000-0000000000a1', 'INC', 'Income Certificate', 'उत्पन्नाचा दाखला', 34, 116, 30);
+insert into services(id, category_id, code, name_en, name_mr, service_charge, retailer_commission)
+ values ('20000000-0000-0000-0000-0000000000a1', '10000000-0000-0000-0000-0000000000a1', 'INC', 'Income Certificate', 'उत्पन्नाचा दाखला', 150, 30);
 insert into service_required_documents(service_id, name_en, name_mr) values ('20000000-0000-0000-0000-0000000000a1', 'Ration Card', 'रेशन कार्ड');
 
 set role authenticated;
