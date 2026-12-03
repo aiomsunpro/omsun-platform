@@ -81,4 +81,29 @@ export function parseLocation(raw: string): { lat: number; lng: number } | null 
   return { lat, lng };
 }
 
+type Place = { name: string; taluka: string | null; district?: string | null; lat: number | null; lng: number | null };
+const placeQuery = (v: Place) =>
+  v.lat != null && v.lng != null ? `${v.lat},${v.lng}` : encodeURIComponent([v.name, v.taluka, v.district, "Maharashtra"].filter(Boolean).join(", "));
+
+/**
+ * Google Maps directions through the villages in order. A Google Maps link takes at most
+ * 9 stops on the way, so a long route becomes several links, each starting where the last ended.
+ */
+export function routeLinks(villages: Place[]) {
+  const links: string[] = [];
+  for (let start = 0; start < villages.length; start += 10) {
+    const origin = start === 0 ? null : villages[start - 1];
+    const part = villages.slice(start, start + 10);
+    const destination = part[part.length - 1];
+    const stops = part.slice(0, -1);
+    links.push(
+      "https://www.google.com/maps/dir/?api=1&travelmode=driving" +
+        (origin ? `&origin=${placeQuery(origin)}` : "") +
+        `&destination=${placeQuery(destination)}` +
+        (stops.length ? `&waypoints=${stops.map(placeQuery).join("%7C")}` : ""),
+    );
+  }
+  return links;
+}
+
 export const mapLink = (lat: number, lng: number) => `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;

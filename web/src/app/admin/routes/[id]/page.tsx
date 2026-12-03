@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { can, requireStaff } from "@/lib/auth";
-import { mapLink } from "@/lib/villages";
+import { mapLink, routeLinks } from "@/lib/villages";
 import { ROUTE_STATUS, STOP_STATUS, type RouteStatus, type StopStatus } from "@/lib/field";
 import { STAGE_LABEL, type LeadStage } from "@/lib/leads";
 import { ActionForm } from "@/components/action-form";
@@ -15,7 +15,7 @@ type Stop = {
   note: string | null;
   arrived_at: string | null;
   finished_at: string | null;
-  village: { name: string; taluka: string | null; lat: number | null; lng: number | null };
+  village: { name: string; taluka: string | null; district: string | null; lat: number | null; lng: number | null };
   leads: { id: string; shop_name: string | null; full_name: string; mobile: string; stage: LeadStage; duplicate_of: string | null }[];
 };
 
@@ -30,7 +30,7 @@ export default async function RouteDetail({ params }: { params: Promise<{ id: st
     supabase.from("field_routes").select("id, route_date, name, status, planned_km, assigned_to").eq("id", id).maybeSingle(),
     supabase
       .from("route_stops")
-      .select("id, stop_order, status, note, arrived_at, finished_at, village:villages(name, taluka, lat, lng), leads(id, shop_name, full_name, mobile, stage, duplicate_of)")
+      .select("id, stop_order, status, note, arrived_at, finished_at, village:villages(name, taluka, district, lat, lng), leads(id, shop_name, full_name, mobile, stage, duplicate_of)")
       .eq("route_id", id)
       .order("stop_order")
       .returns<Stop[]>(),
@@ -42,6 +42,7 @@ export default async function RouteDetail({ params }: { params: Promise<{ id: st
   const [label, color] = ROUTE_STATUS[route.status as RouteStatus];
   const allStops = stops ?? [];
   const leadCount = allStops.reduce((a, s) => a + s.leads.length, 0);
+  const directions = routeLinks(allStops.map((s) => s.village));
 
   return (
     <>
@@ -52,6 +53,16 @@ export default async function RouteDetail({ params }: { params: Promise<{ id: st
         <span className={`mr-2 rounded-full px-2.5 py-0.5 text-xs font-medium ${color}`}>{label}</span>
         {allStops.length} villages · {leadCount} shop leads · {route.planned_km ?? "—"} km planned
       </p>
+      {directions.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
+          {directions.map((href, i) => (
+            <a key={href} href={href} target="_blank" rel="noreferrer" className="rounded-md bg-green-700 px-3 py-2 font-medium text-white hover:bg-green-800">
+              {directions.length === 1 ? "Open Route In Google Maps" : `Google Maps: Villages ${i * 10 + 1}–${Math.min((i + 1) * 10, allStops.length)}`}
+            </a>
+          ))}
+          <span className="text-slate-500">Starts from where you are. Share the link on WhatsApp to send it to a phone.</span>
+        </div>
+      )}
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2">
           <Table head={["#", "Village", "Status", "Shops Pitched", ""]}>
