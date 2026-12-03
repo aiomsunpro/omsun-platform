@@ -22,7 +22,7 @@ export default function Earnings() {
   const { t } = useI18n();
 
   const { data, error, refreshing, refresh } = useLoad(async () => {
-    const [commissions, settlements, dues] = await Promise.all([
+    const [commissions, settlements] = await Promise.all([
       supabase
         .from("commissions")
         .select("id, request_id, amount, status, earned_at, created_at, service_requests(request_number, customers(full_name))")
@@ -33,7 +33,6 @@ export default function Earnings() {
         .select("id, period_start, period_end, request_count, gross_amount, commission_amount, amount_due, amount_received, balance, status")
         .order("period_start", { ascending: false })
         .limit(24),
-      supabase.from("service_requests").select("amount_due, amount_paid").eq("status", "completed").neq("payment_status", "paid"),
     ]);
     const list = must(commissions) as unknown as Commission[];
     const sum = (s: Commission["status"]) => list.filter((c) => c.status === s).reduce((a, c) => a + Number(c.amount), 0);
@@ -43,10 +42,6 @@ export default function Earnings() {
       onHold: sum("on_hold"),
       earned: sum("earned"),
       settled: sum("settled"),
-      due: (must(dues) as { amount_due: number; amount_paid: number }[]).reduce(
-        (a, r) => a + Math.max(0, Number(r.amount_due) - Number(r.amount_paid)),
-        0,
-      ),
     };
   });
 
@@ -68,7 +63,6 @@ export default function Earnings() {
         <Total label={t("onHold")} hint={t("onHoldHint")} value={data?.onHold} fg="#8A6100" />
         <Total label={t("settled")} value={data?.settled} fg={colors.blue} />
       </View>
-      <Total label={t("dueToOmsun")} hint={t("dueToOmsunHint")} value={data?.due} fg={colors.orange} />
 
       {data?.settlements.length ? (
         <>
